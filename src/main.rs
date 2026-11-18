@@ -1,47 +1,47 @@
-fn main() {
-    let quote1 = Quote::new("BTC/KRW".to_string(), 145000000.0, 1.25);
+use crate::cli::Cli;
+use crate::quote::Quote;
+use clap::Parser;
 
-    let quote2 = Quote::new("ETH/KRW".to_string(), 5200000.0, -0.001);
+mod cli;
+mod quote;
+
+fn main() {
+    let quote1 = Quote::new("BTC/KRW".to_string(), "BTC".to_string(), 145000000.0, -1.25);
+    let quote2 = Quote::new("ETH/KRW".to_string(), "ETH".to_string(), 5200000.0, 5.05);
 
     let quotes = vec![quote1, quote2];
 
-    for quote in &quotes {
+    let cli = Cli::parse();
+
+    let mut matched_quotes = find_quote(&quotes, &cli.names);
+
+    if let Some(sort_type) = cli.sort {
+        sort_type.sort(&mut matched_quotes);
+    }
+    if cli.reverse {
+        matched_quotes.reverse();
+    }
+
+    for quote in matched_quotes {
         quote.print();
     }
-
-    println!("{}", quotes.len());
 }
 
-struct Quote {
-    name: String,
-    price: f64,
-    fluctuation_rate: f64,
-}
-
-impl Quote {
-    fn new(name: String, price: f64, fluctuation_rate: f64) -> Self {
-        Self {
-            name,
-            price,
-            fluctuation_rate,
-        }
+fn find_quote<'a>(quotes: &'a [Quote], names: &[String]) -> Vec<&'a Quote> {
+    if names.is_empty() {
+        return quotes.iter().collect();
     }
 
-    fn print(&self) {
-        let multiplier = 100.0;
-        let fluctuation_rate = (self.fluctuation_rate * multiplier).round() / multiplier;
-
-        let (sign, fluctuation_rate) = if fluctuation_rate == 0.0 {
-            ("", 0.0)
-        } else if fluctuation_rate > 0.0 {
-            ("+", fluctuation_rate)
-        } else {
-            ("-", fluctuation_rate.abs())
-        };
-
-        println!(
-            "{} {:>10} ({}{:.2}%)",
-            self.name, self.price, sign, fluctuation_rate
-        );
-    }
+    names
+        .iter()
+        .filter_map(|name| {
+            quotes
+                .iter()
+                .find(|quote| &quote.short_name == name)
+                .or_else(|| {
+                    eprintln!("{name}: 지원하지 않는 심볼입니다.");
+                    None
+                })
+        })
+        .collect()
 }
