@@ -18,23 +18,33 @@ impl From<TickerResponse> for Quote {
 
         Quote::new(
             format!("{}/{}", base_currency, quote_currency),
-            base_currency.to_string(),
             value.trade_price,
             value.signed_change_rate * 100.0,
         )
     }
 }
 
-pub fn fetch_quotes() -> anyhow::Result<Vec<Quote>> {
-    let response =
-        reqwest::blocking::get("https://api.upbit.com/v1/ticker?markets=KRW-BTC,KRW-ETH")
-            .context("요청 실패")?
-            .error_for_status()
-            .context("응답 status 오류")?
-            .json::<Vec<TickerResponse>>()
-            .context("Json 파싱 실패")?;
+pub fn fetch_quotes(symbols: &[&str]) -> anyhow::Result<Vec<Quote>> {
+    let markets = normalize_symbols(symbols).join(",");
+
+    let response = reqwest::blocking::get(format!(
+        "https://api.upbit.com/v1/ticker?markets={}",
+        markets
+    ))
+    .context("요청 실패")?
+    .error_for_status()
+    .context("응답 status 오류")?
+    .json::<Vec<TickerResponse>>()
+    .context("Json 파싱 실패")?;
 
     let quotes = response.into_iter().map(Quote::from).collect();
 
     Ok(quotes)
+}
+
+fn normalize_symbols(symbols: &[&str]) -> Vec<String> {
+    symbols
+        .iter()
+        .map(|symbol| format!("KRW-{}", symbol.to_uppercase()))
+        .collect()
 }

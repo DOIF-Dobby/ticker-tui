@@ -1,16 +1,14 @@
 #[derive(Debug)]
 pub struct Quote {
     pub name: String,
-    pub short_name: String,
     price: f64,
     pub fluctuation_rate: f64,
 }
 
 impl Quote {
-    pub fn new(name: String, short_name: String, price: f64, fluctuation_rate: f64) -> Self {
+    pub fn new(name: String, price: f64, fluctuation_rate: f64) -> Self {
         Self {
             name,
-            short_name,
             price,
             fluctuation_rate,
         }

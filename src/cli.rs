@@ -19,7 +19,7 @@ pub enum SortType {
 }
 
 impl SortType {
-    pub fn sort(&self, quotes: &mut [&Quote]) {
+    pub fn sort(&self, quotes: &mut [Quote]) {
         quotes.sort_by(|quote1, quote2| match self {
             SortType::Change => quote2.fluctuation_rate.total_cmp(&quote1.fluctuation_rate),
             SortType::Name => quote1.name.cmp(&quote2.name),
