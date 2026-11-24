@@ -1,5 +1,6 @@
 use crate::quote::Quote;
 
+pub mod binance;
 pub mod upbit;
 
 pub trait QuoteSource {

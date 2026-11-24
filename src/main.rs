@@ -1,6 +1,6 @@
 use crate::cli::Cli;
 use crate::source::QuoteSource;
-use crate::source::upbit::Upbit;
+use crate::source::binance::Binance;
 use anyhow::Context;
 use clap::Parser;
 
@@ -19,7 +19,7 @@ fn main() -> anyhow::Result<()> {
         cli.names.iter().map(|x| x.as_str()).collect()
     };
 
-    let mut quotes = Upbit
+    let mut quotes = Binance
         .fetch_quotes(&search_symbols)
         .context("Failed to fetch quotes")?;
 
