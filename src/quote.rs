@@ -1,3 +1,4 @@
+#[derive(Debug)]
 pub struct Quote {
     pub name: String,
     pub short_name: String,
