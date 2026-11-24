@@ -1,11 +1,12 @@
 use crate::cli::Cli;
-use crate::upbit::fetch_quotes;
+use crate::source::QuoteSource;
+use crate::source::upbit::Upbit;
 use anyhow::Context;
 use clap::Parser;
 
 mod cli;
 mod quote;
-mod upbit;
+mod source;
 
 const DEFAULT_SYMBOLS: [&str; 3] = ["BTC", "ETH", "XRP"];
 
@@ -18,7 +19,9 @@ fn main() -> anyhow::Result<()> {
         cli.names.iter().map(|x| x.as_str()).collect()
     };
 
-    let mut quotes = fetch_quotes(&search_symbols).context("Failed to fetch quotes")?;
+    let mut quotes = Upbit
+        .fetch_quotes(&search_symbols)
+        .context("Failed to fetch quotes")?;
 
     if let Some(sort_type) = cli.sort {
         sort_type.sort(&mut quotes);

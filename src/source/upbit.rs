@@ -1,9 +1,12 @@
 use crate::quote::Quote;
+use crate::source::QuoteSource;
 use anyhow::Context;
 use serde::Deserialize;
 
+pub struct Upbit;
+
 #[derive(Deserialize, Debug)]
-pub struct TickerResponse {
+struct TickerResponse {
     market: String,
     trade_price: f64,
     signed_change_rate: f64,
@@ -24,22 +27,24 @@ impl From<TickerResponse> for Quote {
     }
 }
 
-pub fn fetch_quotes(symbols: &[&str]) -> anyhow::Result<Vec<Quote>> {
-    let markets = normalize_symbols(symbols).join(",");
+impl QuoteSource for Upbit {
+    fn fetch_quotes(&self, symbols: &[&str]) -> anyhow::Result<Vec<Quote>> {
+        let markets = normalize_symbols(symbols).join(",");
 
-    let response = reqwest::blocking::get(format!(
-        "https://api.upbit.com/v1/ticker?markets={}",
-        markets
-    ))
-    .context("요청 실패")?
-    .error_for_status()
-    .context("응답 status 오류")?
-    .json::<Vec<TickerResponse>>()
-    .context("Json 파싱 실패")?;
+        let response = reqwest::blocking::get(format!(
+            "https://api.upbit.com/v1/ticker?markets={}",
+            markets
+        ))
+        .context("요청 실패")?
+        .error_for_status()
+        .context("응답 status 오류")?
+        .json::<Vec<TickerResponse>>()
+        .context("Json 파싱 실패")?;
 
-    let quotes = response.into_iter().map(Quote::from).collect();
+        let quotes = response.into_iter().map(Quote::from).collect();
 
-    Ok(quotes)
+        Ok(quotes)
+    }
 }
 
 fn normalize_symbols(symbols: &[&str]) -> Vec<String> {
