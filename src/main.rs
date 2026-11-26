@@ -1,6 +1,7 @@
-use crate::cli::Cli;
+use crate::cli::{Cli, Exchange};
 use crate::source::QuoteSource;
 use crate::source::binance::Binance;
+use crate::source::upbit::Upbit;
 use anyhow::Context;
 use clap::Parser;
 
@@ -19,7 +20,12 @@ fn main() -> anyhow::Result<()> {
         cli.names.iter().map(|x| x.as_str()).collect()
     };
 
-    let mut quotes = Binance
+    let exchange: Box<dyn QuoteSource> = match cli.exchange {
+        Exchange::Upbit => Box::new(Upbit),
+        Exchange::Binance => Box::new(Binance),
+    };
+
+    let mut quotes = exchange
         .fetch_quotes(&search_symbols)
         .context("Failed to fetch quotes")?;
 

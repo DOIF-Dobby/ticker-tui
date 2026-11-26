@@ -10,12 +10,21 @@ pub struct Cli {
     /// 역순으로 정렬합니다. sort 옵션 필수
     #[arg(short, long, requires = "sort")]
     pub reverse: bool,
+    /// 거래소를 선택합니다. 기본값은 Upbit입니다.
+    #[arg(short, long, value_enum, default_value_t = Exchange::Upbit)]
+    pub exchange: Exchange,
 }
 
 #[derive(Clone, ValueEnum)]
 pub enum SortType {
     Change,
     Name,
+}
+
+#[derive(Clone, ValueEnum)]
+pub enum Exchange {
+    Upbit,
+    Binance,
 }
 
 impl SortType {
