@@ -9,6 +9,7 @@ ticker-tui (업비트, 바이낸스 시세를 조회하는 CLI)를 만들면서 
 | 2    | CLI 인자로 필터링, 정렬    | 외부 크레이트, Option, match, enum, 클로저, 슬라이스 |
 | 3    | 업비트 API 연동            | Result와 `?`, 트레잇, From, String과 &str            |
 | 4    | 바이낸스 추가, 거래소 선택 | 트레잇 설계, TryFrom, 모듈 트리, `Box<dyn Trait>`    |
+| 5    | `examples/` 실험 파일      | move/clone/Copy, 빌림 규칙(NLL), 댕글링, 라이프타임  |
 
 ## 단계별 정리
 
@@ -17,4 +18,5 @@ ticker-tui (업비트, 바이낸스 시세를 조회하는 CLI)를 만들면서 
 - [2단계: CLI 인자로 필터링과 정렬](02-cli-option-match.md)
 - [3단계: 업비트 API 연동](03-api-result-trait.md)
 - [4단계: 트레잇으로 거래소 여러 개 지원하기](04-trait-dyn.md)
+- [5단계: 소유권과 빌림 깊게 보기](05-ownership-borrowing.md)
 - [부록](99-appendix.md)
