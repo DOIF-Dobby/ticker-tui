@@ -36,17 +36,19 @@ impl TryFrom<TickerResponse> for Quote {
 }
 
 impl QuoteSource for Binance {
-    fn fetch_quotes(&self, symbols: &[&str]) -> anyhow::Result<Vec<Quote>> {
+    async fn fetch_quotes(&self, symbols: &[&str]) -> anyhow::Result<Vec<Quote>> {
         let symbols = normalize_symbols(symbols).join(",");
 
-        let response = reqwest::blocking::get(format!(
+        let response = reqwest::get(format!(
             "https://api.binance.com/api/v3/ticker/24hr?symbols=[{}]",
             symbols
         ))
+        .await
         .context("요청 실패")?
         .error_for_status()
         .context("응답 status 오류")?
         .json::<Vec<TickerResponse>>()
+        .await
         .context("Json 파싱 실패")?;
 
         let quotes = response

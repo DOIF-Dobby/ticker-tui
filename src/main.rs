@@ -11,7 +11,8 @@ mod source;
 
 const DEFAULT_SYMBOLS: [&str; 3] = ["BTC", "ETH", "XRP"];
 
-fn main() -> anyhow::Result<()> {
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
 
     let search_symbols = if cli.names.is_empty() {
@@ -20,14 +21,11 @@ fn main() -> anyhow::Result<()> {
         cli.names.iter().map(|x| x.as_str()).collect()
     };
 
-    let exchange: Box<dyn QuoteSource> = match cli.exchange {
-        Exchange::Upbit => Box::new(Upbit),
-        Exchange::Binance => Box::new(Binance),
-    };
-
-    let mut quotes = exchange
-        .fetch_quotes(&search_symbols)
-        .context("Failed to fetch quotes")?;
+    let mut quotes = match cli.exchange {
+        Exchange::Upbit => Upbit.fetch_quotes(&search_symbols).await,
+        Exchange::Binance => Binance.fetch_quotes(&search_symbols).await,
+    }
+    .context("Failed to fetch quotes")?;
 
     if let Some(sort_type) = cli.sort {
         sort_type.sort(&mut quotes);

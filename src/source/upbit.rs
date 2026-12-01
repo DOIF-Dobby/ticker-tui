@@ -28,17 +28,19 @@ impl From<TickerResponse> for Quote {
 }
 
 impl QuoteSource for Upbit {
-    fn fetch_quotes(&self, symbols: &[&str]) -> anyhow::Result<Vec<Quote>> {
+    async fn fetch_quotes(&self, symbols: &[&str]) -> anyhow::Result<Vec<Quote>> {
         let markets = normalize_symbols(symbols).join(",");
 
-        let response = reqwest::blocking::get(format!(
+        let response = reqwest::get(format!(
             "https://api.upbit.com/v1/ticker?markets={}",
             markets
         ))
+        .await
         .context("요청 실패")?
         .error_for_status()
         .context("응답 status 오류")?
         .json::<Vec<TickerResponse>>()
+        .await
         .context("Json 파싱 실패")?;
 
         let quotes = response.into_iter().map(Quote::from).collect();
