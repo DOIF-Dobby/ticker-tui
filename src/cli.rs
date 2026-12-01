@@ -25,6 +25,7 @@ pub enum SortType {
 pub enum Exchange {
     Upbit,
     Binance,
+    All,
 }
 
 impl SortType {

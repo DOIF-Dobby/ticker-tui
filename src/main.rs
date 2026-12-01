@@ -24,6 +24,19 @@ async fn main() -> anyhow::Result<()> {
     let mut quotes = match cli.exchange {
         Exchange::Upbit => Upbit.fetch_quotes(&search_symbols).await,
         Exchange::Binance => Binance.fetch_quotes(&search_symbols).await,
+        Exchange::All => {
+            let (upbit_result, binance_result) = tokio::join!(
+                Upbit.fetch_quotes(&search_symbols),
+                Binance.fetch_quotes(&search_symbols)
+            );
+
+            let mut upbit_quotes = upbit_result.context("Failed to fetch quotes from Upbit")?;
+            let binance_quotes = binance_result.context("Failed to fetch quotes from Binance")?;
+
+            upbit_quotes.extend(binance_quotes);
+
+            Ok(upbit_quotes)
+        }
     }
     .context("Failed to fetch quotes")?;
 
