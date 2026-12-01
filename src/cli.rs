@@ -13,6 +13,9 @@ pub struct Cli {
     /// 거래소를 선택합니다. 기본값은 Upbit입니다.
     #[arg(short, long, value_enum, default_value_t = Exchange::Upbit)]
     pub exchange: Exchange,
+    /// N초마다 시세를 갱신합니다
+    #[arg(short, long, value_parser = clap::value_parser!(u64).range(1..))]
+    pub watch: Option<u64>,
 }
 
 #[derive(Clone, ValueEnum)]
