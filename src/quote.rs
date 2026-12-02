@@ -1,3 +1,5 @@
+use std::fmt::{Display, Formatter};
+
 #[derive(Debug)]
 pub struct Quote {
     pub name: String,
@@ -13,8 +15,10 @@ impl Quote {
             fluctuation_rate,
         }
     }
+}
 
-    pub fn print(&self) {
+impl Display for Quote {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         let multiplier = 100.0;
         let fluctuation_rate = (self.fluctuation_rate * multiplier).round() / multiplier;
 
@@ -26,9 +30,10 @@ impl Quote {
             ("-", fluctuation_rate.abs())
         };
 
-        println!(
+        write!(
+            f,
             "{} {:>10} ({}{:.2}%)",
             self.name, self.price, sign, fluctuation_rate
-        );
+        )
     }
 }

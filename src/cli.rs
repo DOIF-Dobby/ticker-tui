@@ -16,6 +16,9 @@ pub struct Cli {
     /// N초마다 시세를 갱신합니다
     #[arg(short, long, value_parser = clap::value_parser!(u64).range(1..))]
     pub watch: Option<u64>,
+    /// TUI 화면으로 시세를 봅니다
+    #[arg(short, long)]
+    pub tui: bool,
 }
 
 #[derive(Clone, ValueEnum)]

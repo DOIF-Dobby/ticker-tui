@@ -1,4 +1,5 @@
 use crate::cli::{Cli, Exchange};
+use crate::quote::Quote;
 use crate::source::QuoteSource;
 use crate::source::binance::Binance;
 use crate::source::upbit::Upbit;
@@ -9,6 +10,7 @@ use std::time::Duration;
 mod cli;
 mod quote;
 mod source;
+mod tui;
 
 const DEFAULT_SYMBOLS: [&str; 3] = ["BTC", "ETH", "XRP"];
 
@@ -16,11 +18,30 @@ const DEFAULT_SYMBOLS: [&str; 3] = ["BTC", "ETH", "XRP"];
 async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
 
-    let search_symbols = if cli.names.is_empty() {
-        DEFAULT_SYMBOLS.to_vec()
-    } else {
-        cli.names.iter().map(|x| x.as_str()).collect()
-    };
+    if cli.tui {
+        let secs = cli.watch.unwrap_or(3);
+        let (tx, rx) = tokio::sync::mpsc::channel::<Vec<Quote>>(10);
+
+        tokio::spawn(async move {
+            let mut interval = tokio::time::interval(Duration::from_secs(secs));
+            let search_symbols = symbols(&cli);
+            loop {
+                interval.tick().await;
+                let Ok(quotes) = get_quotes(&cli, &search_symbols).await else {
+                    continue; // 조회 실패면 이번 회차는 건너뛰기
+                };
+
+                if tx.send(quotes).await.is_err() {
+                    break;
+                }
+            }
+        });
+
+        tokio::task::spawn_blocking(move || tui::run(rx)).await??;
+        return Ok(());
+    }
+
+    let search_symbols = symbols(&cli);
 
     match cli.watch {
         Some(secs) => {
@@ -39,7 +60,24 @@ async fn main() -> anyhow::Result<()> {
     }
 }
 
+fn symbols(cli: &Cli) -> Vec<&str> {
+    if cli.names.is_empty() {
+        DEFAULT_SYMBOLS.to_vec()
+    } else {
+        cli.names.iter().map(|x| x.as_str()).collect()
+    }
+}
+
 async fn print_quotes(cli: &Cli, search_symbols: &[&str]) -> anyhow::Result<()> {
+    let quotes = get_quotes(cli, search_symbols).await?;
+    for quote in quotes {
+        println!("{quote}");
+    }
+
+    Ok(())
+}
+
+async fn get_quotes(cli: &Cli, search_symbols: &[&str]) -> anyhow::Result<Vec<Quote>> {
     let mut quotes = match cli.exchange {
         Exchange::Upbit => Upbit.fetch_quotes(search_symbols).await,
         Exchange::Binance => Binance.fetch_quotes(search_symbols).await,
@@ -66,9 +104,5 @@ async fn print_quotes(cli: &Cli, search_symbols: &[&str]) -> anyhow::Result<()> 
         quotes.reverse();
     }
 
-    for quote in quotes {
-        quote.print();
-    }
-
-    Ok(())
+    Ok(quotes)
 }
