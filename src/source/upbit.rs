@@ -57,3 +57,14 @@ fn normalize_symbols(symbols: &[&str]) -> Vec<String> {
         .map(|symbol| format!("KRW-{}", symbol.to_uppercase()))
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normalize_symbols_adds_krw_prefix_and_uppercase() {
+        let result = normalize_symbols(&["btc", "Eth"]);
+        assert_eq!(result, vec!["KRW-BTC", "KRW-ETH"])
+    }
+}
