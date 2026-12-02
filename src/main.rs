@@ -1,16 +1,14 @@
 use crate::cli::{Cli, Exchange};
-use crate::quote::Quote;
-use crate::source::binance::Binance;
-use crate::source::upbit::Upbit;
-use crate::source::{FetchError, QuoteSource};
 use crate::tui::Message;
 use anyhow::Context;
 use clap::Parser;
 use std::time::Duration;
+use ticker_tui::Binance;
+use ticker_tui::Quote;
+use ticker_tui::Upbit;
+use ticker_tui::{FetchError, QuoteSource};
 
 mod cli;
-mod quote;
-mod source;
 mod tui;
 
 const DEFAULT_SYMBOLS: [&str; 3] = ["BTC", "ETH", "XRP"];

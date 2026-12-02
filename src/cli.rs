@@ -1,5 +1,5 @@
-use crate::quote::Quote;
 use clap::{Parser, ValueEnum};
+use ticker_tui::Quote;
 
 #[derive(Parser)]
 #[command(version, about, long_about = None)]

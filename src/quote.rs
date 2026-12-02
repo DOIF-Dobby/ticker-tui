@@ -8,6 +8,16 @@ pub struct Quote {
 }
 
 impl Quote {
+    /// 시세 하나를 만듭니다.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ticker_tui::Quote;
+    ///
+    /// let quote = Quote::new("BTC/KRW".to_string(), 81000000.0, 1.234);
+    /// assert_eq!(quote.to_string(), "BTC/KRW   81000000 (+1.23%)");
+    /// ```
     pub fn new(name: String, price: f64, fluctuation_rate: f64) -> Self {
         Self {
             name,

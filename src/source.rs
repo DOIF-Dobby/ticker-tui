@@ -4,7 +4,10 @@ pub mod binance;
 pub mod upbit;
 
 pub trait QuoteSource {
-    async fn fetch_quotes(&self, symbols: &[&str]) -> Result<Vec<Quote>, FetchError>;
+    fn fetch_quotes(
+        &self,
+        symbols: &[&str],
+    ) -> impl Future<Output = Result<Vec<Quote>, FetchError>> + Send;
 }
 
 #[derive(Debug, thiserror::Error)]
