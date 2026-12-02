@@ -37,3 +37,14 @@ impl Display for Quote {
         )
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn display() {
+        let quote = Quote::new("BTC/KRW".to_string(), 81000000.0, 1.234);
+        assert_eq!(quote.to_string(), "BTC/KRW   81000000 (+1.23%)");
+    }
+}

@@ -99,19 +99,7 @@ async fn get_quotes(cli: &Cli, search_symbols: &[&str]) -> anyhow::Result<Vec<Qu
     let mut quotes = match cli.exchange {
         Exchange::Upbit => Upbit.fetch_quotes(search_symbols).await,
         Exchange::Binance => Binance.fetch_quotes(search_symbols).await,
-        Exchange::All => {
-            let (upbit_result, binance_result) = tokio::join!(
-                Upbit.fetch_quotes(search_symbols),
-                Binance.fetch_quotes(search_symbols)
-            );
-
-            let mut upbit_quotes = upbit_result.context("Failed to fetch quotes from Upbit")?;
-            let binance_quotes = binance_result.context("Failed to fetch quotes from Binance")?;
-
-            upbit_quotes.extend(binance_quotes);
-
-            Ok(upbit_quotes)
-        }
+        Exchange::All => fetch_both(&Upbit, &Binance, search_symbols).await,
     }
     .context("Failed to fetch quotes")?;
 
@@ -123,4 +111,57 @@ async fn get_quotes(cli: &Cli, search_symbols: &[&str]) -> anyhow::Result<Vec<Qu
     }
 
     Ok(quotes)
+}
+
+async fn fetch_both<A: QuoteSource, B: QuoteSource>(
+    a: &A,
+    b: &B,
+    symbols: &[&str],
+) -> Result<Vec<Quote>, FetchError> {
+    let (a_result, b_result) = tokio::join!(a.fetch_quotes(symbols), b.fetch_quotes(symbols));
+
+    let mut a_quotes = a_result?;
+    let b_quotes = b_result?;
+
+    a_quotes.extend(b_quotes);
+
+    Ok(a_quotes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct FakeSource(&'static str);
+
+    impl QuoteSource for FakeSource {
+        async fn fetch_quotes(&self, _symbols: &[&str]) -> Result<Vec<Quote>, FetchError> {
+            Ok(vec![Quote::new(self.0.to_string(), 1.0, 0.0)])
+        }
+    }
+
+    struct FailingSource;
+
+    impl QuoteSource for FailingSource {
+        async fn fetch_quotes(&self, _symbols: &[&str]) -> Result<Vec<Quote>, FetchError> {
+            Err(FetchError::UnknownSymbol("FOO".to_string()))
+        }
+    }
+
+    #[tokio::test]
+    async fn fetch_both_combines_a_then_b() {
+        let quotes = fetch_both(&FakeSource("A"), &FakeSource("B"), &["X"])
+            .await
+            .unwrap();
+        let names: Vec<&str> = quotes.iter().map(|q| q.name.as_str()).collect();
+
+        assert_eq!(names, vec!["A", "B"]);
+    }
+
+    #[tokio::test]
+    async fn fetch_fails_contains_failing_source() {
+        let result = fetch_both(&FailingSource, &FakeSource("B"), &["X"]).await;
+
+        assert!(matches!(result, Err(FetchError::UnknownSymbol(_))));
+    }
 }

@@ -42,3 +42,38 @@ impl SortType {
         });
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn quote(name: &str, rate: f64) -> Quote {
+        Quote::new(name.to_string(), 0.0, rate)
+    }
+
+    fn names(quotes: &[Quote]) -> Vec<&str> {
+        quotes.iter().map(|q| q.name.as_str()).collect()
+    }
+
+    #[test]
+    fn sort_change() {
+        let mut quotes = vec![
+            quote("XRP/KRW", 0.01),
+            quote("BTC/KRW", 1.23),
+            quote("ETH/KRW", 0.5),
+        ];
+        SortType::Change.sort(&mut quotes);
+        assert_eq!(names(&quotes), vec!["BTC/KRW", "ETH/KRW", "XRP/KRW"]);
+    }
+
+    #[test]
+    fn sort_name() {
+        let mut quotes = vec![
+            quote("XRP/KRW", -0.01),
+            quote("BTC/KRW", 1.23),
+            quote("ETH/KRW", 0.0),
+        ];
+        SortType::Name.sort(&mut quotes);
+        assert_eq!(names(&quotes), vec!["BTC/KRW", "ETH/KRW", "XRP/KRW"]);
+    }
+}
