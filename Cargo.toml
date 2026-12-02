@@ -1,12 +1,12 @@
-[package]
-name = "ticker-tui"
+[workspace]
+resolver = "3"
+members = ["crates/ticker-core", "crates/ticker-tui"]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
 
-[lints.clippy]
-semicolon_if_nothing_returned = "warn"
-
-[dependencies]
+[workspace.dependencies]
 anyhow = "1.0.104"
 clap = { version = "4.6.8", features = ["derive"] }
 ratatui = "0.30.2"
@@ -14,3 +14,6 @@ reqwest = { version = "0.13.5", features = ["json"] }
 serde = { version = "1.0.229", features = ["derive"] }
 thiserror = "2.0.21"
 tokio = { version = "1.54.1", features = ["full"] }
+
+[workspace.lints.clippy]
+semicolon_if_nothing_returned = "warn"

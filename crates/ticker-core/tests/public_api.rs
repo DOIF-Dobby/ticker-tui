@@ -1,5 +1,5 @@
 use std::sync::Arc;
-use ticker_tui::{FetchError, Quote, QuoteSource};
+use ticker_core::{FetchError, Quote, QuoteSource};
 
 struct FakeSource;
 

@@ -3,10 +3,10 @@ use crate::tui::Message;
 use anyhow::Context;
 use clap::Parser;
 use std::time::Duration;
-use ticker_tui::Binance;
-use ticker_tui::Quote;
-use ticker_tui::Upbit;
-use ticker_tui::{FetchError, QuoteSource};
+use ticker_core::Binance;
+use ticker_core::Quote;
+use ticker_core::Upbit;
+use ticker_core::{FetchError, QuoteSource};
 
 mod cli;
 mod tui;

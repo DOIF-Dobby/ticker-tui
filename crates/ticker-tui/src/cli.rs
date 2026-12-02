@@ -1,5 +1,5 @@
 use clap::{Parser, ValueEnum};
-use ticker_tui::Quote;
+use ticker_core::Quote;
 
 #[derive(Parser)]
 #[command(version, about, long_about = None)]

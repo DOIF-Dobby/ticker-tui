@@ -5,7 +5,7 @@ use ratatui::layout::Constraint;
 use ratatui::style::{Color, Style};
 use ratatui::widgets::{Block, Row, Table};
 use std::time::Duration;
-use ticker_tui::Quote;
+use ticker_core::Quote;
 use tokio::sync::mpsc;
 
 pub enum Message {

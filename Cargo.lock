@@ -2454,15 +2454,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "ticker-core"
+version = "0.1.0"
+dependencies = [
+ "reqwest",
+ "serde",
+ "thiserror 2.0.21",
+ "tokio",
+]
+
+[[package]]
 name = "ticker-tui"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
  "ratatui",
- "reqwest",
- "serde",
  "thiserror 2.0.21",
+ "ticker-core",
  "tokio",
 ]
 
