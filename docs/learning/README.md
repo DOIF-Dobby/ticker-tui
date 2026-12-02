@@ -12,6 +12,7 @@ ticker-tui (업비트, 바이낸스 시세를 조회하는 CLI)를 만들면서 
 | 5    | `examples/` 실험 파일                  | move/clone/Copy, 빌림 규칙(NLL), 댕글링, 라이프타임  |
 | 6    | 동시 조회(`-e all`), 주기적 갱신(`-w`) | async/await, tokio, `join!`, `spawn`, `Send`, `Arc`  |
 | 7    | TUI 화면(`--tui`)                      | 채널, `Display`, turbofish, 모듈 공개 범위, 데이터 담는 enum |
+| 8    | 에러 종류 구분(`FetchError`)           | 에러 enum, `From`과 `?`, `source()`, thiserror, `downcast_ref` |
 
 ## 단계별 정리
 
@@ -23,4 +24,5 @@ ticker-tui (업비트, 바이낸스 시세를 조회하는 CLI)를 만들면서 
 - [5단계: 소유권과 빌림 깊게 보기](05-ownership-borrowing.md)
 - [6단계: 비동기 (async/await, tokio)](06-async-tokio.md)
 - [7단계: TUI 화면 (ratatui, 채널)](07-tui.md)
+- [8단계: 에러 타입 직접 만들기 (thiserror)](08-error-types.md)
 - [부록](99-appendix.md)

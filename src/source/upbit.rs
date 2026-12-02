@@ -1,6 +1,5 @@
 use crate::quote::Quote;
-use crate::source::QuoteSource;
-use anyhow::Context;
+use crate::source::{FetchError, QuoteSource};
 use serde::Deserialize;
 
 pub struct Upbit;
@@ -28,22 +27,25 @@ impl From<TickerResponse> for Quote {
 }
 
 impl QuoteSource for Upbit {
-    async fn fetch_quotes(&self, symbols: &[&str]) -> anyhow::Result<Vec<Quote>> {
+    async fn fetch_quotes(&self, symbols: &[&str]) -> Result<Vec<Quote>, FetchError> {
         let markets = normalize_symbols(symbols).join(",");
 
         let response = reqwest::get(format!(
             "https://api.upbit.com/v1/ticker?markets={}",
             markets
         ))
-        .await
-        .context("요청 실패")?
-        .error_for_status()
-        .context("응답 status 오류")?
-        .json::<Vec<TickerResponse>>()
-        .await
-        .context("Json 파싱 실패")?;
+        .await?;
 
-        let quotes = response.into_iter().map(Quote::from).collect();
+        if response.status() == reqwest::StatusCode::NOT_FOUND {
+            return Err(FetchError::UnknownSymbol(markets));
+        }
+
+        let tickers = response
+            .error_for_status()?
+            .json::<Vec<TickerResponse>>()
+            .await?;
+
+        let quotes = tickers.into_iter().map(Quote::from).collect();
 
         Ok(quotes)
     }

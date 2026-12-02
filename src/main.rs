@@ -1,8 +1,8 @@
 use crate::cli::{Cli, Exchange};
 use crate::quote::Quote;
-use crate::source::QuoteSource;
 use crate::source::binance::Binance;
 use crate::source::upbit::Upbit;
+use crate::source::{FetchError, QuoteSource};
 use crate::tui::Message;
 use anyhow::Context;
 use clap::Parser;
@@ -31,14 +31,27 @@ async fn main() -> anyhow::Result<()> {
             loop {
                 interval.tick().await;
 
-                let message = match get_quotes(&cli, &search_symbols).await {
-                    Ok(quotes) => Message::Quotes(quotes),
-                    Err(e) => Message::Error(format!("{e:#}")),
-                };
+                match get_quotes(&cli, &search_symbols).await {
+                    Ok(quotes) => {
+                        if tx.send(Message::Quotes(quotes)).await.is_err() {
+                            break;
+                        }
+                    }
+                    Err(e) => {
+                        let unknown = matches!(
+                            e.downcast_ref::<FetchError>(),
+                            Some(FetchError::UnknownSymbol(_))
+                        );
 
-                if tx.send(message).await.is_err() {
-                    break;
-                }
+                        if tx.send(Message::Error(format!("{e:#}"))).await.is_err() {
+                            break;
+                        }
+
+                        if unknown {
+                            break;
+                        }
+                    }
+                };
             }
         });
 
