@@ -12,7 +12,7 @@ async fn main() {
             tokio::time::sleep(Duration::from_millis(500)).await;
             tx.send(format!("시세 {i}번째")).await.unwrap();
         }
-        println!("보내는 쪽 끝")
+        println!("보내는 쪽 끝");
     });
 
     drop(tx2);

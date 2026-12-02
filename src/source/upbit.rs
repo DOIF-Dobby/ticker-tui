@@ -65,6 +65,6 @@ mod tests {
     #[test]
     fn normalize_symbols_adds_krw_prefix_and_uppercase() {
         let result = normalize_symbols(&["btc", "Eth"]);
-        assert_eq!(result, vec!["KRW-BTC", "KRW-ETH"])
+        assert_eq!(result, vec!["KRW-BTC", "KRW-ETH"]);
     }
 }

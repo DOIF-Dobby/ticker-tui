@@ -11,7 +11,7 @@ fn main() {
     println!("m={}", m);
 
     let m1 = &mut m;
-    m1.push_str("1");
+    m1.push('1');
 
     // 이건 불가능. m1이 쓰이는 코드가 이후에 있으니깐
     // 만약 이게 된다고 하면 m1이랑 m2랑 동시에 변경하는 꼴이되서?
@@ -29,7 +29,7 @@ fn main() {
     // mr을 가변으로 빌려서
     let mr2 = &mut mr;
     // 문자열을 추가하고
-    mr2.push_str("2");
+    mr2.push('2');
     // 찍는건 가능
     println!("mr2={}", mr2);
 
