@@ -3,7 +3,7 @@ use std::fmt::{Display, Formatter};
 #[derive(Debug)]
 pub struct Quote {
     pub name: String,
-    price: f64,
+    pub price: f64,
     pub fluctuation_rate: f64,
 }
 

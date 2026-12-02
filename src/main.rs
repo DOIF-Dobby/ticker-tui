@@ -3,6 +3,7 @@ use crate::quote::Quote;
 use crate::source::QuoteSource;
 use crate::source::binance::Binance;
 use crate::source::upbit::Upbit;
+use crate::tui::Message;
 use anyhow::Context;
 use clap::Parser;
 use std::time::Duration;
@@ -20,24 +21,28 @@ async fn main() -> anyhow::Result<()> {
 
     if cli.tui {
         let secs = cli.watch.unwrap_or(3);
-        let (tx, rx) = tokio::sync::mpsc::channel::<Vec<Quote>>(10);
+        let (tx, rx) = tokio::sync::mpsc::channel::<Message>(10);
+
+        let sort = cli.sort.clone();
 
         tokio::spawn(async move {
             let mut interval = tokio::time::interval(Duration::from_secs(secs));
             let search_symbols = symbols(&cli);
             loop {
                 interval.tick().await;
-                let Ok(quotes) = get_quotes(&cli, &search_symbols).await else {
-                    continue; // 조회 실패면 이번 회차는 건너뛰기
+
+                let message = match get_quotes(&cli, &search_symbols).await {
+                    Ok(quotes) => Message::Quotes(quotes),
+                    Err(e) => Message::Error(format!("{e:#}")),
                 };
 
-                if tx.send(quotes).await.is_err() {
+                if tx.send(message).await.is_err() {
                     break;
                 }
             }
         });
 
-        tokio::task::spawn_blocking(move || tui::run(rx)).await??;
+        tokio::task::spawn_blocking(move || tui::run(rx, sort)).await??;
         return Ok(());
     }
 
