@@ -11,6 +11,7 @@ use tokio::sync::mpsc;
 
 pub enum Message {
     Quotes(Vec<Quote>),
+    Quote(Quote),
     Error(String),
 }
 
@@ -28,6 +29,10 @@ pub fn run(mut rx: mpsc::Receiver<Message>, mut sort: Option<SortType>) -> std::
                             latest.insert(quote.name.clone(), quote);
                         }
 
+                        error = None;
+                    }
+                    Message::Quote(quote) => {
+                        latest.insert(quote.name.clone(), quote);
                         error = None;
                     }
                     Message::Error(e) => {

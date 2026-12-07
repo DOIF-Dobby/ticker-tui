@@ -24,8 +24,38 @@ async fn main() -> anyhow::Result<()> {
         let sort = cli.sort.clone();
 
         tokio::spawn(async move {
-            let mut interval = tokio::time::interval(Duration::from_secs(secs));
             let search_symbols = symbols(&cli);
+
+            if matches!(cli.exchange, Exchange::Upbit) {
+                let mut ticker = match Upbit.subscribe(&search_symbols).await {
+                    Ok(value) => value,
+                    Err(e) => {
+                        let _ = tx
+                            .send(Message::Error(format!("{:#}", anyhow::Error::from(e))))
+                            .await;
+                        return;
+                    }
+                };
+
+                while let Some(result) = ticker.next().await {
+                    let message = match result {
+                        Ok(quote) => Message::Quote(quote),
+                        Err(e) => Message::Error(format!("{:#}", anyhow::Error::from(e))),
+                    };
+
+                    if tx.send(message).await.is_err() {
+                        return;
+                    }
+                }
+
+                let _ = tx
+                    .send(Message::Error("연결이 종료되었습니다".to_string()))
+                    .await;
+                return;
+            }
+
+            let mut interval = tokio::time::interval(Duration::from_secs(secs));
+
             loop {
                 interval.tick().await;
 
