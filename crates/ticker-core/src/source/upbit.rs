@@ -1,6 +1,6 @@
 use crate::quote::Quote;
 use crate::source::{FetchError, QuoteSource};
-use futures_util::SinkExt;
+use futures_util::{SinkExt, StreamExt};
 use serde::Deserialize;
 use tokio::net::TcpStream;
 use tokio_tungstenite::tungstenite::Message;
@@ -25,6 +25,27 @@ impl Upbit {
         ws.send(Message::text(request.to_string())).await?;
 
         Ok(UpbitTicker { ws })
+    }
+}
+
+impl UpbitTicker {
+    pub async fn next(&mut self) -> Option<Result<Quote, FetchError>> {
+        loop {
+            let message = self.ws.next().await?;
+            match message {
+                Ok(Message::Binary(bytes)) => {
+                    let result = serde_json::from_slice::<TickerResponse>(&bytes)
+                        .map(Quote::from)
+                        .map_err(FetchError::Invalid);
+
+                    return Some(result);
+                }
+                Ok(_) => {}
+                Err(e) => {
+                    return Some(Err(FetchError::from(e)));
+                }
+            }
+        }
     }
 }
 

@@ -26,4 +26,7 @@ pub enum FetchError {
 
     #[error("웹소켓 통신 실패")]
     WebSocket(#[from] tokio_tungstenite::tungstenite::Error),
+
+    #[error("잘못된 응답")]
+    Invalid(#[from] serde_json::error::Error),
 }
