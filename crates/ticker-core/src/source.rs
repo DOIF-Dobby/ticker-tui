@@ -23,4 +23,7 @@ pub enum FetchError {
 
     #[error("없는 종목: {0}")]
     UnknownSymbol(String),
+
+    #[error("웹소켓 통신 실패")]
+    WebSocket(#[from] tokio_tungstenite::tungstenite::Error),
 }

@@ -5,5 +5,5 @@ mod source;
 
 pub use quote::Quote;
 pub use source::binance::Binance;
-pub use source::upbit::Upbit;
+pub use source::upbit::{Upbit, UpbitTicker};
 pub use source::{FetchError, QuoteSource};

@@ -1,8 +1,32 @@
 use crate::quote::Quote;
 use crate::source::{FetchError, QuoteSource};
+use futures_util::SinkExt;
 use serde::Deserialize;
+use tokio::net::TcpStream;
+use tokio_tungstenite::tungstenite::Message;
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async};
 
 pub struct Upbit;
+
+pub struct UpbitTicker {
+    ws: WebSocketStream<MaybeTlsStream<TcpStream>>,
+}
+
+impl Upbit {
+    pub async fn subscribe(&self, symbols: &[&str]) -> Result<UpbitTicker, FetchError> {
+        let (mut ws, _) = connect_async("wss://api.upbit.com/websocket/v1").await?;
+
+        let codes = normalize_symbols(symbols);
+
+        let request = serde_json::json!([
+            {"ticket": "ticker-tui"},
+            {"type": "ticker", "codes": codes}
+        ]);
+        ws.send(Message::text(request.to_string())).await?;
+
+        Ok(UpbitTicker { ws })
+    }
+}
 
 #[derive(Deserialize, Debug)]
 struct TickerResponse {
