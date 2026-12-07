@@ -4,6 +4,7 @@ use ratatui::crossterm::event::{Event, KeyCode};
 use ratatui::layout::Constraint;
 use ratatui::style::{Color, Style};
 use ratatui::widgets::{Block, Row, Table};
+use std::collections::HashMap;
 use std::time::Duration;
 use ticker_core::Quote;
 use tokio::sync::mpsc;
@@ -15,28 +16,34 @@ pub enum Message {
 
 pub fn run(mut rx: mpsc::Receiver<Message>, mut sort: Option<SortType>) -> std::io::Result<()> {
     ratatui::run(|terminal| {
-        let mut latest = Vec::<Quote>::new();
+        let mut latest = HashMap::<String, Quote>::new();
         let mut error: Option<String> = None;
+        let mut list = Vec::<Quote>::new();
 
         loop {
             while let Ok(message) = rx.try_recv() {
                 match message {
                     Message::Quotes(quotes) => {
-                        latest = quotes;
+                        for quote in quotes {
+                            latest.insert(quote.name.clone(), quote);
+                        }
+
                         error = None;
                     }
                     Message::Error(e) => {
                         error = Some(e);
                     }
                 }
+
+                list = latest.values().cloned().collect();
             }
 
             if let Some(sort_type) = &sort {
-                sort_type.sort(&mut latest);
+                sort_type.sort(&mut list);
             }
 
             terminal.draw(|frame| {
-                let rows = latest.iter().map(|quote| {
+                let rows = list.iter().map(|quote| {
                     let color = match quote.fluctuation_rate {
                         r if r > 0.0 => Color::Red,
                         r if r < 0.0 => Color::Blue,
