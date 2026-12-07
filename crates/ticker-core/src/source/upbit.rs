@@ -6,6 +6,7 @@ pub struct Upbit;
 
 #[derive(Deserialize, Debug)]
 struct TickerResponse {
+    #[serde(alias = "code")]
     market: String,
     trade_price: f64,
     signed_change_rate: f64,
@@ -66,5 +67,14 @@ mod tests {
     fn normalize_symbols_adds_krw_prefix_and_uppercase() {
         let result = normalize_symbols(&["btc", "Eth"]);
         assert_eq!(result, vec!["KRW-BTC", "KRW-ETH"]);
+    }
+
+    #[test]
+    fn parse_websocket_ticker() {
+        let json = r#"{"type":"ticker","code":"KRW-BTC","trade_price":64540000.0,"signed_change_rate":0.0162}"#;
+        let ticker: TickerResponse = serde_json::from_str(json).unwrap();
+        let quote = Quote::from(ticker);
+
+        assert_eq!(quote.name, "BTC/KRW");
     }
 }
