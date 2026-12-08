@@ -25,13 +25,31 @@ ETH/USDT    1445.91 (-2.35%)
 
 ## 설치
 
-[Rust](https://rustup.rs)가 설치되어 있어야 합니다 (1.88 이상).
+### 설치 스크립트 (Rust 필요 없음)
+
+macOS, Linux:
 
 ```bash
-cargo install --git https://github.com/DOIF-Dobby/ticker-tui --tag v0.2.0 --locked ticker-tui
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/DOIF-Dobby/ticker-tui/releases/latest/download/ticker-tui-installer.sh | sh
 ```
 
-`~/.cargo/bin/ticker-tui`에 설치됩니다. 지우려면 `cargo uninstall ticker-tui`.
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/DOIF-Dobby/ticker-tui/releases/latest/download/ticker-tui-installer.ps1 | iex"
+```
+
+미리 빌드된 바이너리를 받아 `~/.cargo/bin`에 설치합니다. 지원 플랫폼: macOS (Apple Silicon, Intel), Linux (x64, ARM64), Windows (x64). 파일을 직접 받으려면 [Releases](https://github.com/DOIF-Dobby/ticker-tui/releases) 페이지를 보세요.
+
+### cargo로 설치
+
+[Rust](https://rustup.rs) 1.88 이상이 필요합니다.
+
+```bash
+cargo install --git https://github.com/DOIF-Dobby/ticker-tui --locked ticker-tui
+```
+
+`main` 브랜치의 최신 코드로 설치됩니다. 특정 버전은 `--tag v<버전>`을 붙이세요. `~/.cargo/bin/ticker-tui`에 설치되고, 지우려면 `cargo uninstall ticker-tui`.
 
 소스에서 직접 빌드하려면:
 
@@ -101,6 +119,16 @@ cargo lint                              # = cargo clippy --workspace --all-targe
 cargo test --workspace
 cargo fmt --check
 cargo build --profile dist -p ticker-tui   # 배포용 빌드 (lto, codegen-units = 1)
+dist plan                                  # 릴리스 때 만들어질 파일 미리 보기 (cargo-dist)
+```
+
+### 릴리스
+
+`Cargo.toml`의 버전을 올리고 커밋한 뒤 같은 버전의 태그를 push하면, [cargo-dist](https://github.com/axodotdev/cargo-dist)가 만든 [release 워크플로](.github/workflows/release.yml)가 플랫폼별로 빌드해서 GitHub Release에 올립니다.
+
+```bash
+git tag v<버전>
+git push origin v<버전>
 ```
 
 `cargo tui`, `cargo lint`는 [.cargo/config.toml](.cargo/config.toml)에 정의한 alias입니다.

@@ -2529,7 +2529,7 @@ dependencies = [
 
 [[package]]
 name = "ticker-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "futures-util",
  "reqwest",
@@ -2542,7 +2542,7 @@ dependencies = [
 
 [[package]]
 name = "ticker-tui"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "clap",
