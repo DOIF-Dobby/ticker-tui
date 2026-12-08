@@ -4,7 +4,9 @@ use ticker_core::Quote;
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
 pub struct Cli {
+    /// 조회할 종목 (예: BTC ETH). 생략하면 BTC, ETH, XRP
     pub names: Vec<String>,
+    /// 정렬 순서
     #[arg(short, long)]
     pub sort: Option<SortType>,
     /// 역순으로 정렬합니다. sort 옵션 필수

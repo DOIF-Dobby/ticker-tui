@@ -2,6 +2,9 @@
 name = "ticker-core"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "업비트, 바이낸스 시세 가져오는 크레이트"
 
 [dependencies]
 futures-util.workspace = true

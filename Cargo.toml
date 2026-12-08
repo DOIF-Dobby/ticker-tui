@@ -5,6 +5,8 @@ members = ["crates/ticker-core", "crates/ticker-tui"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.88"
+license = "MIT"
 
 [workspace.dependencies]
 anyhow = "1.0.104"
@@ -20,3 +22,11 @@ tokio-tungstenite = { version = "0.30.0", features = ["native-tls"] }
 
 [workspace.lints.clippy]
 semicolon_if_nothing_returned = "warn"
+
+[profile.release]      # 평소: 빠르게 빌드
+strip = true
+
+[profile.dist]         # 배포할 때만: 오래 걸려도 최대로
+inherits = "release"
+lto = true
+codegen-units = 1
