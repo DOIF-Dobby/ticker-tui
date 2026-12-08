@@ -5,6 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 description = "업비트, 바이낸스 시세 가져오는 크레이트"
+repository.workspace = true
 
 [dependencies]
 futures-util.workspace = true
