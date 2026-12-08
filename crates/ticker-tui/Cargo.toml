@@ -1,10 +1,10 @@
 [package]
 name = "ticker-tui"
+description = "업비트, 바이낸스 시세를 보여 주는 터미널 앱"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "업비트, 바이낸스 시세를 보여 주는 터미널 앱"
 repository.workspace = true
 
 [dependencies]

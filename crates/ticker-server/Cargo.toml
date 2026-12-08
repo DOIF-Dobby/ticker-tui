@@ -1,0 +1,20 @@
+[package]
+name = "ticker-server"
+description = "업비트, 바이낸스 시세를 응답하는 API 서버"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[package.metadata.dist]
+dist = false
+
+[dependencies]
+axum.workspace = true
+serde.workspace = true
+ticker-core = { path = "../ticker-core" }
+tokio.workspace = true
+
+[lints]
+workspace = true
