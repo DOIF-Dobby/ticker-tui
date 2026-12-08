@@ -10,6 +10,7 @@ pub trait QuoteSource {
     ) -> impl Future<Output = Result<Vec<Quote>, FetchError>> + Send;
 }
 
+#[non_exhaustive]
 #[derive(Debug, thiserror::Error)]
 pub enum FetchError {
     #[error("가격 파싱 실패")]
