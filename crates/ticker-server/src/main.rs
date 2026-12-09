@@ -1,5 +1,9 @@
+mod api_response;
+mod errors;
 mod quote_response;
 
+use crate::api_response::ApiResponse;
+use crate::errors::AppError;
 use crate::quote_response::QuoteResponse;
 use axum::extract::Path;
 use axum::routing::get;
@@ -25,8 +29,12 @@ async fn hello() -> &'static str {
     "hello"
 }
 
-async fn quote(Path(symbol): Path<String>) -> Json<QuoteResponse> {
-    let quotes = Upbit.fetch_quotes(&[&symbol]).await.unwrap();
-    let quote = quotes.into_iter().next().unwrap();
-    Json(QuoteResponse::from(quote))
+async fn quote(Path(symbol): Path<String>) -> Result<Json<ApiResponse<QuoteResponse>>, AppError> {
+    let quotes = Upbit.fetch_quotes(&[&symbol]).await?;
+    let quote = quotes
+        .into_iter()
+        .next()
+        .ok_or(AppError::NotFound(symbol))?;
+
+    Ok(Json(ApiResponse::ok(QuoteResponse::from(quote))))
 }
