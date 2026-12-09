@@ -159,12 +159,13 @@ async fn fetch_both<A: QuoteSource, B: QuoteSource>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rust_decimal_macros::dec;
 
     struct FakeSource(&'static str);
 
     impl QuoteSource for FakeSource {
         async fn fetch_quotes(&self, _symbols: &[&str]) -> Result<Vec<Quote>, FetchError> {
-            Ok(vec![Quote::new(self.0.to_string(), 1.0, 0.0)])
+            Ok(vec![Quote::new(self.0.to_string(), dec!(1.0), dec!(0.0))])
         }
     }
 

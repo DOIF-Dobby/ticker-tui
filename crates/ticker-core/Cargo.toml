@@ -10,6 +10,7 @@ repository.workspace = true
 [dependencies]
 futures-util.workspace = true
 reqwest.workspace = true
+rust_decimal.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
@@ -18,3 +19,6 @@ tokio-tungstenite.workspace = true
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+rust_decimal_macros.workspace = true

@@ -1,5 +1,6 @@
 use crate::quote::Quote;
 use crate::source::{FetchError, QuoteSource};
+use rust_decimal::Decimal;
 use serde::Deserialize;
 
 pub struct Binance;
@@ -8,8 +9,8 @@ pub struct Binance;
 #[serde(rename_all = "camelCase")]
 struct TickerResponse {
     symbol: String,
-    last_price: String,
-    price_change_percent: String,
+    last_price: Decimal,
+    price_change_percent: Decimal,
 }
 
 impl TryFrom<TickerResponse> for Quote {
@@ -23,8 +24,8 @@ impl TryFrom<TickerResponse> for Quote {
 
         let quote = Quote::new(
             format!("{}/USDT", symbol),
-            value.last_price.parse()?,
-            value.price_change_percent.parse()?,
+            value.last_price.normalize(),
+            value.price_change_percent.normalize(),
         );
 
         Ok(quote)

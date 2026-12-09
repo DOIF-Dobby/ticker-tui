@@ -4,6 +4,7 @@ use ratatui::crossterm::event::{Event, KeyCode};
 use ratatui::layout::Constraint;
 use ratatui::style::{Color, Style};
 use ratatui::widgets::{Block, Row, Table};
+use rust_decimal::Decimal;
 use std::collections::HashMap;
 use std::time::Duration;
 use ticker_core::Quote;
@@ -50,8 +51,8 @@ pub fn run(mut rx: mpsc::Receiver<Message>, mut sort: Option<SortType>) -> std::
             terminal.draw(|frame| {
                 let rows = list.iter().map(|quote| {
                     let color = match quote.fluctuation_rate {
-                        r if r > 0.0 => Color::Red,
-                        r if r < 0.0 => Color::Blue,
+                        r if r > Decimal::ZERO => Color::Red,
+                        r if r < Decimal::ZERO => Color::Blue,
                         _ => Color::Reset,
                     };
 

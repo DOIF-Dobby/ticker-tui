@@ -1,3 +1,4 @@
+use rust_decimal::Decimal;
 use std::sync::Arc;
 use ticker_core::{FetchError, Quote, QuoteSource};
 
@@ -7,7 +8,7 @@ impl QuoteSource for FakeSource {
     async fn fetch_quotes(&self, symbols: &[&str]) -> Result<Vec<Quote>, FetchError> {
         let result = symbols
             .iter()
-            .map(|symbol| Quote::new(symbol.to_string(), 0.0, 0.0))
+            .map(|symbol| Quote::new(symbol.to_string(), Decimal::ZERO, Decimal::ZERO))
             .collect();
 
         Ok(result)

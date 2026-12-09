@@ -12,6 +12,7 @@ dist = false
 
 [dependencies]
 axum.workspace = true
+rust_decimal.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 ticker-core = { path = "../ticker-core" }

@@ -39,7 +39,7 @@ pub enum Exchange {
 impl SortType {
     pub fn sort(&self, quotes: &mut [Quote]) {
         quotes.sort_by(|quote1, quote2| match self {
-            SortType::Change => quote2.fluctuation_rate.total_cmp(&quote1.fluctuation_rate),
+            SortType::Change => quote2.fluctuation_rate.cmp(&quote1.fluctuation_rate),
             SortType::Name => quote1.name.cmp(&quote2.name),
         });
     }
@@ -48,9 +48,11 @@ impl SortType {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rust_decimal::Decimal;
+    use rust_decimal_macros::dec;
 
-    fn quote(name: &str, rate: f64) -> Quote {
-        Quote::new(name.to_string(), 0.0, rate)
+    fn quote(name: &str, rate: Decimal) -> Quote {
+        Quote::new(name.to_string(), Decimal::ZERO, rate)
     }
 
     fn names(quotes: &[Quote]) -> Vec<&str> {
@@ -60,9 +62,9 @@ mod tests {
     #[test]
     fn sort_change() {
         let mut quotes = vec![
-            quote("XRP/KRW", 0.01),
-            quote("BTC/KRW", 1.23),
-            quote("ETH/KRW", 0.5),
+            quote("XRP/KRW", dec!(0.01)),
+            quote("BTC/KRW", dec!(1.23)),
+            quote("ETH/KRW", dec!(0.5)),
         ];
         SortType::Change.sort(&mut quotes);
         assert_eq!(names(&quotes), vec!["BTC/KRW", "ETH/KRW", "XRP/KRW"]);
@@ -71,9 +73,9 @@ mod tests {
     #[test]
     fn sort_name() {
         let mut quotes = vec![
-            quote("XRP/KRW", -0.01),
-            quote("BTC/KRW", 1.23),
-            quote("ETH/KRW", 0.0),
+            quote("XRP/KRW", dec!(-0.01)),
+            quote("BTC/KRW", dec!(1.23)),
+            quote("ETH/KRW", Decimal::ZERO),
         ];
         SortType::Name.sort(&mut quotes);
         assert_eq!(names(&quotes), vec!["BTC/KRW", "ETH/KRW", "XRP/KRW"]);

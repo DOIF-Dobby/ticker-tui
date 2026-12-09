@@ -1,11 +1,12 @@
+use rust_decimal::Decimal;
 use serde::Serialize;
 use ticker_core::Quote;
 
 #[derive(Debug, Serialize)]
 pub struct QuoteResponse {
     pub symbol: String,
-    pub price: f64,
-    pub change_rate: f64,
+    pub price: Decimal,
+    pub change_rate: Decimal,
 }
 
 impl From<Quote> for QuoteResponse {

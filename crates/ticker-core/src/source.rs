@@ -13,9 +13,6 @@ pub trait QuoteSource {
 #[non_exhaustive]
 #[derive(Debug, thiserror::Error)]
 pub enum FetchError {
-    #[error("가격 파싱 실패")]
-    Parse(#[from] std::num::ParseFloatError),
-
     #[error("지원하지 않는 심볼: {0}")]
     UnsupportedSymbol(String),
 

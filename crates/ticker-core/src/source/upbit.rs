@@ -1,6 +1,7 @@
 use crate::quote::Quote;
 use crate::source::{FetchError, QuoteSource};
 use futures_util::{SinkExt, StreamExt};
+use rust_decimal::Decimal;
 use serde::Deserialize;
 use tokio::net::TcpStream;
 use tokio_tungstenite::tungstenite::Message;
@@ -53,8 +54,8 @@ impl UpbitTicker {
 struct TickerResponse {
     #[serde(alias = "code")]
     market: String,
-    trade_price: f64,
-    signed_change_rate: f64,
+    trade_price: Decimal,
+    signed_change_rate: Decimal,
 }
 
 impl From<TickerResponse> for Quote {
@@ -67,7 +68,7 @@ impl From<TickerResponse> for Quote {
         Quote::new(
             format!("{}/{}", base_currency, quote_currency),
             value.trade_price,
-            value.signed_change_rate * 100.0,
+            (value.signed_change_rate * Decimal::ONE_HUNDRED).normalize(),
         )
     }
 }

@@ -11,10 +11,12 @@ repository.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 ratatui.workspace = true
+rust_decimal.workspace = true
 ticker-core = { path = "../ticker-core" }
 tokio.workspace = true
 
 [dev-dependencies]
+rust_decimal_macros.workspace = true
 thiserror.workspace = true
 
 [lints]
